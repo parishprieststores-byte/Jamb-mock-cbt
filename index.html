@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JAMB Mock CBT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JAMB Mock">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#14201f;--mu:#5b6b69;--ac:#0f6b62;--ac2:#fff;--bd:#d5dedc;--ok:#1b7f45;--no:#b3261e;--wa:#a86100;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#16201f;--tx:#e6efed;--mu:#97a9a6;--ac:#3fb8a8;--ac2:#06201c;--bd:#2a3a38;--ok:#4cc27f;--no:#ff8a80;--wa:#ffb74d}}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1{font-size:1.6rem;margin:.4em 0 .1em}.sub,.note{color:var(--mu);margin:.3em 0 .9em}.small{font-size:.85rem}
+.btn{min-height:46px;padding:0 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--ac);color:var(--ac2);border-color:var(--ac)}.btn.big{width:100%;margin:14px 0}.btn:active,.opt:active,.chip:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.seg,.chips,.row,.pal,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>.btn{flex:1}
+.seg button{flex:1;min-height:56px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.seg button small{display:block;font-weight:400;color:var(--mu)}
+.seg .on,.chip.on,.tab.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}.seg .on small{color:var(--ac2)}
+.chip,.tab{min-height:44px;padding:0 14px;border:1px solid var(--bd);border-radius:22px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}.chip[disabled]{opacity:.7}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.bar b{font-size:1.25rem;font-variant-numeric:tabular-nums}.bar b.lo{color:var(--no)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}.qt{font-size:1.1rem;margin:0 0 12px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;min-height:50px;text-align:left;margin:8px 0;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.opt i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-style:normal;font-weight:700}
+.opt.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--card))}.opt.sel i{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+.pn{width:44px;height:44px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.pn.an{background:var(--ac);color:var(--ac2)}.pn.fg{border:3px solid var(--wa)}.pn.cu{outline:3px solid var(--tx)}
+.score{font-size:3.4rem;font-weight:800;line-height:1}.score small{font-size:1.2rem;color:var(--mu)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}th,td{padding:7px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.ok{color:var(--ok)}.no{color:var(--no)}.wa{color:var(--wa)}details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.rv{border-bottom:1px solid var(--bd);padding:8px 0}
+#md{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+#md>div{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}#md h2{margin:0 0 8px;font-size:1.15rem}#md .row{margin-bottom:0}
+@media(prefers-reduced-motion:no-preference){.btn,.opt,.chip{transition:transform .08s}}
+</style></head><body><div id="app"></div>
+<script src="bank.js"></script>
+<script>
+const SUBJ={eng:["Use of English",60],bio:["Biology",40],phy:["Physics",40],chm:["Chemistry",40],mat:["Mathematics",40]};
+const PER=40; // seconds per question (JAMB: 120 min ÷ 180 questions ≈ 40 s)
+const app=document.getElementById("app");
+let st={seen:{},hist:[],last:""},M={mode:"utme",subs:["bio","phy","chm"]},T=null,tm=null,defer=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem("jmk")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("jmk",JSON.stringify(st))}catch(e){}};
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
+
+function ask(title,body,btns){
+  const d=document.createElement("div");d.id="md";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div><h2>${title}</h2><p>${body}</p><div class="row">${btns.map((b,i)=>`<button class="btn ${b.p?"pri":""}" data-b="${i}">${b.l}</button>`).join("")}</div></div>`;
+  d.onclick=e=>{const b=e.target.closest("[data-b]");if(b){d.remove();btns[b.dataset.b].f&&btns[b.dataset.b].f()}};
+  document.body.appendChild(d);d.querySelector(".btn.pri,.btn").focus();
+}
+
+/* ---------- question selection: unseen / least-recently-seen first ---------- */
+function norm(x){const c=x[3][x[4]],o=sh(x[3]);return{s:x[0],t:x[1],q:x[2],o,a:o.indexOf(c)}}
+function pick(s){
+  const stat=STATIC.filter(x=>x[0]===s).map(norm),gens=GEN[s]||[],c=stat.slice();
+  gens.forEach((g,gi)=>{const u=new Set();for(let k=0,t=0;k<6&&t<40;t++){const it=g();if(!u.has(it.q)){u.add(it.q);it.g=gi;c.push(it);k++}}});
+  c.forEach(x=>{x.id=hash(x.q);x.ts=st.seen[x.id]||0;x.r=Math.random()});
+  c.sort((a,b)=>a.ts-b.ts||a.r-b.r);
+  const avail=stat.length+gens.length*4,max=SUBJ[s][1],size=avail>=max?max:Math.max(5,Math.round(avail*.75)),out=[],gc={};
+  for(const x of c){if(out.length>=size)break;if(x.g!=null){if((gc[x.g]||0)>=4)continue;gc[x.g]=(gc[x.g]||0)+1}out.push(x)}
+  return sh(out);
+}
+function begin(subs){
+  let qs,sig,n=0;
+  do{qs=subs.flatMap(pick);sig=hash(qs.map(q=>q.id).sort().join());n++}while(sig===st.last&&n<8);
+  const now=Date.now();qs.forEach(q=>st.seen[q.id]=now);st.last=sig;save();
+  T={subs,qs,ans:{},flag:{},times:{},cur:0,last:now,end:now+qs.length*PER*1000,on:true};
+  history.pushState({x:1},"");clearInterval(tm);tm=setInterval(tick,1000);exam();
+}
+function accrue(){const n=Date.now();T.times[T.cur]=(T.times[T.cur]||0)+(n-T.last)/1000;T.last=n;return n}
+function tick(){
+  if(!T||!T.on)return;const n=accrue();
+  const e=document.getElementById("tm"),r=(T.end-n)/1000;if(e){e.textContent=fmt(r);e.classList.toggle("lo",r<300)}
+  if(r<=0)finish();
+}
+const go=i=>{tick();T.cur=i;exam()};
+
+/* ---------- views ---------- */
+function home(){
+  T=null;clearInterval(tm);const all=M.mode==="all",subs=all?["bio","phy","chm","mat"]:M.subs;
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone;
+  app.innerHTML=`<h1>JAMB Mock CBT</h1><p class="sub">Timed UTME-style practice with speed and accuracy rating. Every new test draws questions you haven’t seen recently.</p>
+  <div class="seg"><button data-m="utme" class="${all?"":"on"}">UTME format<small>English + any 3</small></button><button data-m="all" class="${all?"on":""}">All five subjects<small>English + 4</small></button></div>
+  <div class="chips"><button class="chip on" disabled>Use of English</button>${["bio","phy","chm","mat"].map(s=>`<button class="chip ${subs.includes(s)?"on":""}" data-c="${s}" ${all?"disabled":""} aria-pressed="${subs.includes(s)}">${SUBJ[s][0]}</button>`).join("")}</div>
+  <button class="btn pri big" id="go">Start test</button>
+  ${(defer||ios)&&!standalone?`<button class="btn big" id="inst">Install app</button>`:""}
+  ${st.hist.length?`<h2>Recent attempts</h2><table>${st.hist.slice(0,5).map(h=>`<tr><td>${h.d}</td><td><b>${h.agg}/400</b></td><td>${h.acc}%</td><td>${h.sp}</td></tr>`).join("")}</table>`:""}
+  <p class="note small">Calculators and phones are not allowed in the real UTME. Timer: ${PER} seconds per question on average.</p>`;
+}
+function exam(){
+  const q=T.qs[T.cur],idx=T.qs.map((x,i)=>x.s===q.s?i:-1).filter(i=>i>=0),pos=idx.indexOf(T.cur)+1;
+  app.innerHTML=`<div class="bar"><b id="tm">${fmt((T.end-Date.now())/1000)}</b><span>${SUBJ[q.s][0]} · ${pos}/${idx.length}</span><button class="btn pri" data-a="sub">Submit</button></div>
+  <div class="tabs">${T.subs.map(s=>`<button class="tab ${s===q.s?"on":""}" data-s="${s}">${SUBJ[s][0]}</button>`).join("")}</div>
+  <div class="card"><p class="qt">${q.q}</p>${q.o.map((o,i)=>`<button class="opt ${T.ans[T.cur]===i?"sel":""}" data-o="${i}" aria-pressed="${T.ans[T.cur]===i}"><i>${"ABCD"[i]}</i><span>${o}</span></button>`).join("")}</div>
+  <div class="row"><button class="btn" data-a="pv">Previous</button><button class="btn ${T.flag[T.cur]?"pri":""}" data-a="fl">${T.flag[T.cur]?"Unflag":"Flag"}</button><button class="btn" data-a="nx">Next</button></div>
+  <div class="pal">${idx.map((i,k)=>`<button class="pn ${T.ans[i]!=null?"an":""} ${T.flag[i]?"fg":""} ${i===T.cur?"cu":""}" data-i="${i}" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div>`;
+}
+function submitAsk(){
+  tick();const un=T.qs.length-Object.keys(T.ans).length,fl=Object.values(T.flag).filter(Boolean).length;
+  ask("Submit test?",`${un} unanswered, ${fl} flagged. You cannot change answers after submitting.`,[{l:"Keep working"},{l:"Submit now",p:1,f:finish}]);
+}
+function finish(){
+  if(!T||!T.on)return;accrue();T.on=false;clearInterval(tm);
+  const o={};T.subs.forEach(s=>o[s]={n:0,c:0,u:0,t:0,w:{}});
+  T.qs.forEach((q,i)=>{const x=o[q.s];x.n++;x.t+=T.times[i]||0;
+    if(T.ans[i]==null){x.u++;x.w[q.t]=(x.w[q.t]||0)+1}else if(T.ans[i]===q.a)x.c++;else x.w[q.t]=(x.w[q.t]||0)+1});
+  let sum=0,N=0,C=0,TT=0;
+  for(const s in o){const x=o[s];x.sc=Math.round(x.c/x.n*100);sum+=x.sc;N+=x.n;C+=x.c;TT+=x.t;x.sp=pace(x.t/x.n)}
+  const five=T.subs.length===5,agg=five?Math.round(sum*.8):sum,acc=Math.round(C/N*100),avg=TT/N;
+  const r={o,five,sum,agg,acc,avg,sp:pace(avg),N,C,qs:T.qs,ans:T.ans,cov:T.subs.map(s=>[s,o[s].n])};
+  st.hist.unshift({d:new Date().toLocaleDateString(),agg,acc,sp:r.sp.l});st.hist=st.hist.slice(0,20);save();result(r);
+}
+function pace(a){const k=a/PER;return k<.5?{l:"Very fast",c:"wa"}:k<=1?{l:"On pace",c:"ok"}:k<=1.25?{l:"Slow",c:"wa"}:{l:"Too slow",c:"no"}}
+function verdict(r){
+  const hi=r.acc>=70,lo=r.acc<50,fast=r.avg<=PER,vf=r.avg<PER*.5;
+  if(hi&&fast)return"Strong: accurate and finishing within the time allowed.";
+  if(hi)return"Accurate but slow. Practise timed sets to bring your pace under ~40 seconds per question.";
+  if(lo&&vf)return"Very fast but inaccurate. Slow down and read each question and option carefully.";
+  if(lo&&fast)return"Weak accuracy. Revise the weak topics below, then retake under timed conditions.";
+  if(lo)return"Weak accuracy and slow pace. Focus on understanding the weak topics first, then build speed.";
+  return fast?"Average accuracy at a good pace. Targeted revision of weak topics will lift your score.":"Average accuracy but slow. Work on timing and the weak topics below.";
+}
+function result(r){
+  const lab=r.agg>=300?"Excellent":r.agg>=250?"Very good":r.agg>=200?"Good":r.agg>=140?"Fair":"Needs improvement";
+  const wk={};Object.values(r.o).forEach(x=>{for(const t in x.w)wk[t]=(wk[t]||0)+x.w[t]});
+  const weak=Object.entries(wk).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  app.innerHTML=`<h1>Results</h1><div class="score">${r.agg}<small>/400</small></div><p class="note"><b>${lab}</b>${r.five?` · all-five total ${r.sum}/500, scaled ×0.8 to the 400 scale`:""}</p>
+  <table><tr><th>Subject</th><th>Score</th><th>Correct</th><th>Avg time</th><th>Speed</th></tr>${Object.entries(r.o).map(([s,x])=>`<tr><td>${SUBJ[s][0]}</td><td><b>${x.sc}/100</b></td><td>${x.c}/${x.n}${x.u?` (${x.u} blank)`:""}</td><td>${(x.t/x.n).toFixed(0)}s</td><td class="${x.sp.c}">${x.sp.l}</td></tr>`).join("")}</table>
+  <p><b>Accuracy:</b> ${r.acc}% (${r.C}/${r.N}) · <b>Speed:</b> <span class="${r.sp.c}">${r.sp.l}</span>, ${r.avg.toFixed(0)}s per question vs ${PER}s target</p>
+  <p><b>Verdict:</b> ${verdict(r)}</p>
+  ${weak.length?`<p><b>Weak topics:</b> ${weak.map(w=>w[0]).join(", ")}</p>`:""}
+  <details><summary>Review answers</summary>${r.qs.map((q,i)=>{const a=r.ans[i],ok=a===q.a;return`<div class="rv"><p>${i+1}. ${q.q}</p><span class="${ok?"ok":"no"}">Your answer: ${a==null?"none":q.o[a]}</span><br><span class="ok">Correct: ${q.o[q.a]}</span>${q.e?`<br><small>${q.e}</small>`:""}</div>`}).join("")}</details>
+  <div class="row"><button class="btn pri" data-a="new">New test</button><button class="btn" data-a="home">Home</button></div>
+  <p class="note small">Scoring: subject score = (correct ÷ questions) × 100; aggregate = sum of subject scores (max 400 for four subjects). JAMB does not publish its exact normalisation method, so treat this as an estimate. Test sizes this build: ${r.cov.map(c=>SUBJ[c[0]][0]+" "+c[1]).join(", ")}.</p>`;
+  scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(T&&T.on){
+    if(d.o!=null){T.ans[T.cur]=+d.o;exam()}
+    else if(d.i!=null)go(+d.i);
+    else if(d.s)go(T.qs.findIndex(q=>q.s===d.s));
+    else if(d.a==="pv"&&T.cur>0)go(T.cur-1);
+    else if(d.a==="nx"&&T.cur<T.qs.length-1)go(T.cur+1);
+    else if(d.a==="fl"){T.flag[T.cur]=!T.flag[T.cur];exam()}
+    else if(d.a==="sub")submitAsk();
+    return;
+  }
+  if(d.m){M.mode=d.m;home()}
+  else if(d.c){const i=M.subs.indexOf(d.c);if(i>=0)M.subs.splice(i,1);else if(M.subs.length<3)M.subs.push(d.c);else return ask("Three subjects only","The UTME has English plus three subjects. Remove one first, or use “All five subjects”.",[{l:"Got it",p:1}]);home()}
+  else if(b.id==="go"){const s=M.mode==="all"?["eng","bio","phy","chm","mat"]:M.subs.length===3?["eng",...M.subs]:null;if(!s)return ask("Pick three subjects","Choose exactly three subjects besides English.",[{l:"Got it",p:1}]);begin(s)}
+  else if(b.id==="inst"){if(defer){defer.prompt();defer=null;home()}else ask("Install on iPhone or iPad","In Safari, tap the Share button, then “Add to Home Screen”.",[{l:"Done",p:1}])}
+  else if(d.a==="new"||d.a==="home")home();
+});
+addEventListener("popstate",()=>{if(T&&T.on){history.pushState({x:1},"");ask("Leave the test?","Your timer keeps running while you decide.",[{l:"Stay in test",p:1},{l:"Submit now",f:finish}])}else home()});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();defer=e;if(!T)home()});
+if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+home();
+</script></body></html>
