@@ -92,7 +92,7 @@ function home(){
   <div class="seg"><button data-m="utme" class="${all?"":"on"}">UTME format<small>English + any 3</small></button><button data-m="all" class="${all?"on":""}">All five subjects<small>English + 4</small></button></div>
   <div class="chips"><button class="chip on" disabled>Use of English</button>${["bio","phy","chm","mat"].map(s=>`<button class="chip ${subs.includes(s)?"on":""}" data-c="${s}" ${all?"disabled":""} aria-pressed="${subs.includes(s)}">${SUBJ[s][0]}</button>`).join("")}</div>
   <button class="btn pri big" id="go">Start test</button>
-  ${(defer||ios)&&!standalone?`<button class="btn big" id="inst">Install app</button>`:""}
+  ${!standalone?`<button class="btn big" id="inst">Install app</button>`:""}
   ${st.hist.length?`<h2>Recent attempts</h2><table>${st.hist.slice(0,5).map(h=>`<tr><td>${h.d}</td><td><b>${h.agg}/400</b></td><td>${h.acc}%</td><td>${h.sp}</td></tr>`).join("")}</table>`:""}
   <p class="note small">Calculators and phones are not allowed in the real UTME. Timer: ${PER} seconds per question on average.</p>`;
 }
@@ -160,7 +160,7 @@ app.addEventListener("click",e=>{
   if(d.m){M.mode=d.m;home()}
   else if(d.c){const i=M.subs.indexOf(d.c);if(i>=0)M.subs.splice(i,1);else if(M.subs.length<3)M.subs.push(d.c);else return ask("Three subjects only","The UTME has English plus three subjects. Remove one first, or use “All five subjects”.",[{l:"Got it",p:1}]);home()}
   else if(b.id==="go"){const s=M.mode==="all"?["eng","bio","phy","chm","mat"]:M.subs.length===3?["eng",...M.subs]:null;if(!s)return ask("Pick three subjects","Choose exactly three subjects besides English.",[{l:"Got it",p:1}]);begin(s)}
-  else if(b.id==="inst"){if(defer){defer.prompt();defer=null;home()}else ask("Install on iPhone or iPad","In Safari, tap the Share button, then “Add to Home Screen”.",[{l:"Done",p:1}])}
+  else if(b.id==="inst"){if(defer){defer.prompt();defer=null;home()}else{const i=/iphone|ipad|ipod/i.test(navigator.userAgent);ask(i?"Install on iPhone or iPad":"Install this app",i?"In Safari, tap the Share button, then “Add to Home Screen”.":"Open your browser menu and choose “Install app” or “Add to Home screen”. On desktop Chrome or Edge, use the install icon in the address bar.",[{l:"Done",p:1}])}}
   else if(d.a==="new"||d.a==="home")home();
 });
 addEventListener("popstate",()=>{if(T&&T.on){history.pushState({x:1},"");ask("Leave the test?","Your timer keeps running while you decide.",[{l:"Stay in test",p:1},{l:"Submit now",f:finish}])}else home()});
